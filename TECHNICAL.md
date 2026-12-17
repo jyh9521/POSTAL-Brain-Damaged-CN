@@ -58,7 +58,35 @@
 
 这类文字按原文建条目，ID 为 `TMP:` 加原文 SHA-256 前 12 位，同样的原文在各处共用一条译文。共 80 条，其中大部分是运行时会被代码改写的占位文字（数字、`New Text`、`Lorem ipsum`、波兰语开发用词），按 `keep_source` 保留原文；关卡编辑器面板、弹窗按钮、输入框提示等 60 条已翻译。哪些在游戏里实际可见，要实机确认。
 
+## 图片里的文字
+
+导出 `resources.assets`、`sharedassets0.assets` 和内容包里的候选贴图逐张核对过。界面图片里只有标题 Logo（`UI_PBDLogo`）带字，其余带英文的是场景贴图。
+
+`tools/redraw_images.py` 为每张要改的贴图写了一份配方：按颜色和连通块大小找出原文字的像素，用 OpenCV 修补（inpaint）把字抹掉并补回纹理颗粒，再按原图风格画上中文。仓库里只有配方，原图和成品都在构建时从本机游戏文件生成，放在 `build/images/`。
+
+| 贴图 | 内容 | 处理 |
+|---|---|---|
+| `UI_PBDLogo` | 标题 Logo | 重画为“夺命邮差 / 脑损伤”，仿原版的裂纹、紫色立体边和外发光 |
+| `Bilboard_01`、`Bilboard_02` | 复古厨房广告 | 留下来吃甜点！/ 请慢用！ |
+| `Wallmarkt_signs` | 超市招牌、货架标签 | 货架标签全部译出；Wallmarkt 品牌名保留，副标题改“超级中心” |
+| `Hay_Sign` | LEAP OF HAY | 干草之跃 |
+| `Signs` | DADDYS ROOM DO NOT ENTER! | 老爸房间 禁止入内！模型上是镜像贴的，中文也镜像 |
+| `DLC_Vote_Banners`、`DLC_Bilboard_Dixon` | 竞选横幅、广告牌 | 迪克森、投票、只投、里昂 |
+| `WH_Posters` | 白宫海报 | 老二哥在盯着你！/ 红毛佬 站住！ |
+| `ComicCon_Posters_2` | 里昂·达斯克见面会海报 | 见面会、会议厅、凌晨 3:33、光明会成员专用；其他游戏的封面和品牌保留 |
+| `Menu_NewspaperHQ` | 杂志封面 FASHION | 时尚；人物头发压在字上，新字只画在背景部分 |
+
+`Hay_Sign`（256）和 `Signs`（128）原图太小，中文笔画糊成一团，所以放大 4 倍再画；UV 是归一化的，换尺寸不影响贴图位置。
+
+写回时用 `tools/texture_patch.py`：原图多是 DXT/BC7 压缩并存在 `.resS` 里，改存成不压缩的 RGBA32（不透明的用 RGB24），数据直接写进对象，`.resS` 不动；原图有 mipmap 的按新尺寸重新生成。同名贴图在独立文件和内容包里各有一份的，两处都换。`verify_build.py` 读回每一份，像素要和 `build/images/` 里的 PNG 一致。
+
+用到的字体：Logo 主标题和多数招牌用思源黑体，手写感的招牌和横幅用站酷快乐体（ZCOOL KuaiLe），杂志刊头用思源宋体（Noto Serif SC）。三者都是 SIL OFL 1.1，只用于生成图片，不打进游戏。
+
+不改的贴图：`Piss_Signs`、`Toilet_Gender_Sign` 是图形标识没有文字；`Horde_Mode_Signboard` 上是变形的装饰字母；两张漫展海报里其他游戏的封面、`T_CateBase_Logo` 等是品牌和商标，保留原样。
+
+还没做的：`ComicCon_Posters_1` 上的“SORRY THE GAME IS POSTPONED”（多处小图）和“FLUFFY FRIENDS FESTIVAL O' FUN”横幅，以及 `Menu_Newspaper`（低清版封面）。
+
 ## 尚未处理
 
 - 代码里写死的字符串（`global-metadata.dat`）还没盘点。
-- 图片里的文字：已导出候选图核对过，界面图片里只有标题 Logo 带字；带英文的主要是场景贴图（广告牌、招牌、海报）。还没决定改哪些。
+- 上一节列出的几张还没做的贴图。

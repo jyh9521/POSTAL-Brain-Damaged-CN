@@ -20,6 +20,8 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import font_patch  # noqa: E402
+import redraw_images  # noqa: E402
+import texture_patch  # noqa: E402
 import manifest as mf  # noqa: E402
 import pbd_assets as pa  # noqa: E402
 
@@ -144,6 +146,7 @@ def main():
     ap.add_argument("--fill-font", help="补字字体，主字体缺的字（如 · ç ñ）从这里复制，用思源黑体 SourceHanSansSC-Regular.otf")
     ap.add_argument("--locale", default="zh-CN")
     ap.add_argument("--out", default=str(ROOT / "build" / "patch"))
+    ap.add_argument("--no-images", action="store_true", help="不替换图片（只汉化文本和字体）")
     ap.add_argument("--skip-manifest", action="store_true", help="跳过输入文件哈希校验（仅调试用）")
     args = ap.parse_args()
 
@@ -170,6 +173,7 @@ def main():
     gscripts = pa.script_map(pa.load(data / pa.SCRIPT_FILE))
     chars = collect_chars(targets, ROOT / "locales" / args.locale / "font_charset.txt")
     font_bytes = font_patch.subset_font(Path(args.font), chars, Path(args.fill_font) if args.fill_font else None, log=log)
+    images = {} if args.no_images else redraw_images.generate(data, ROOT / "build" / "images", log=log)
 
     for fn in pa.SERIALIZED_FILES:
         env = pa.load(data / fn)
@@ -180,6 +184,7 @@ def main():
         log(f"{fn}: 改动 {n} 条")
         if fn in font_patch.FONT_FILES:
             font_patch.patch_fonts(env, font_bytes, node=font_node, log=log)
+        texture_patch.patch_textures(env, images, log=log)
         f = list(env.files.values())[0]
         (out_data / fn).write_bytes(f.save())
         del env, f
@@ -196,6 +201,7 @@ def main():
     n += patch_tmp_env(benv, None, None, targets)
     log(f"{bpath.name}: 改动 {n} 条")
     font_patch.patch_fonts(benv, font_bytes, log=log)
+    texture_patch.patch_textures(benv, images, log=log)
     bfile = list(benv.files.values())[0]
     log("正在压缩内容包（需要几分钟）")
     out_b = out_data / pa.AA_REL / bpath.name

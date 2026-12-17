@@ -123,6 +123,32 @@ def main():
             errors.append(f"{label} 图集尺寸不对")
         print(f"{label} 字体检查完成")
 
+    # 图片：每张重绘图在原图出现过的每个文件里都要换掉，读回的像素要和生成的 PNG 一致
+    import numpy as np
+    from PIL import Image
+
+    img_dir = ROOT / "build" / "images"
+    want = {p.stem: p for p in img_dir.glob("*.png")} if img_dir.exists() else {}
+    if not want:
+        print("没有重绘图片，跳过图片检查")
+    tex_pairs = [(pa.load(data / f), pa.load(pdata / f), f) for f in pa.SERIALIZED_FILES] + [(ob, pb, "内容包")]
+    seen = set()
+    for oenv, penv, label in tex_pairs if want else []:
+        names = {o.peek_name() for o in oenv.objects if o.type.name == "Texture2D"} & want.keys()
+        for o in penv.objects:
+            if o.type.name != "Texture2D" or o.peek_name() not in names:
+                continue
+            n = o.peek_name()
+            got = np.asarray(o.read().image.convert("RGBA"), dtype=np.int16)
+            exp = np.asarray(Image.open(want[n]).convert("RGBA"), dtype=np.int16)
+            if got.shape != exp.shape or np.abs(got - exp).max() > 1:
+                errors.append(f"{label} 贴图 {n} 和重绘图不一致")
+            seen.add(n)
+    if want and seen != want.keys():
+        errors.append(f"这些重绘图没有写进游戏: {sorted(want.keys() - seen)}")
+    elif want:
+        print(f"图片检查完成：{len(seen)} 张")
+
     # catalog
     oc = json.loads((data / "StreamingAssets/aa/catalog.json").read_text(encoding="utf-8"))
     pc = json.loads((pdata / "StreamingAssets/aa/catalog.json").read_text(encoding="utf-8"))

@@ -1,3 +1,5 @@
 UnityPy==1.25.4
 PyYAML
 fonttools
+numpy
+opencv-python-headless
