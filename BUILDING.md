@@ -40,11 +40,24 @@ python -m venv .venv
 
 ## 打发布包
 
+发布用的是差分安装程序，先用原版文件和 `build/patch/` 生成差分数据，再编译安装程序：
+
 ```powershell
-.\.venv\Scripts\python tools\package.py --version 1.0.0
+.\.venv\Scripts\python tools\make_delta.py --orig "C:\Program Files (x86)\Steam\steamapps\common\POSTAL Brain Damaged" --version 1.1.0
+.\.venv\Scripts\python tools\build_installer.py --version 1.1.0
 ```
 
-把 `build/patch/` 打成 `dist/POSTAL-Brain-Damaged-zh-CN-v<版本>.zip`，附安装说明 `README.txt` 和字体许可。许可文本要先放到 `build/dependencies/licenses/`：`ZCOOLQingKeHuangYou-OFL.txt`、`SourceHanSans-LICENSE.txt`、`ZCOOLKuaiLe-OFL.txt`、`NotoSerifSC-OFL.txt`，分别取自上面各字体仓库里的 OFL.txt 或 LICENSE.txt。内容包本身已是 LZ4 压缩，打包时直接存入，整个包约 1.4 GB。
+`--orig` 要指向原版文件；本机装过补丁的话，指向 `install.py` 留下的 `zh-CN-backup/`。输出是 `dist/POSTAL-Brain-Damaged-zh-CN-v<版本>-Setup.exe`，约 12 MB。编译用 Windows 自带的 .NET Framework 4 编译器（`%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`），不需要装 Visual Studio。字体许可要先放到 `build/dependencies/licenses/`：`ZCOOLQingKeHuangYou-OFL.txt`、`SourceHanSans-LICENSE.txt`、`ZCOOLKuaiLe-OFL.txt`、`NotoSerifSC-OFL.txt`，取自各字体仓库里的 OFL.txt 或 LICENSE.txt，编译时嵌进安装程序。
+
+发布前不动游戏目录先试一遍：
+
+```powershell
+dist\POSTAL-Brain-Damaged-zh-CN-v1.1.0-Setup.exe --apply "<原版文件目录>" "<空的输出目录>"
+```
+
+它把差分应用到输出目录，每个文件生成后都核对 SHA-256。`--check "<游戏目录>"` 只报告检测结果（Original、Installed、Mismatch、Missing）。
+
+`tools\package.py` 仍可把 `build/patch/` 打成整文件覆盖的压缩包（约 1.4 GB），只在需要时使用。
 
 ## 安装与卸载
 

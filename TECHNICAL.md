@@ -86,6 +86,21 @@
 
 还没做的：`ComicCon_Posters_1` 上的“SORRY THE GAME IS POSTPONED”（多处小图）和“FLUFFY FRIENDS FESTIVAL O' FUN”横幅，以及 `Menu_Newspaper`（低清版封面）。
 
+## 差分安装程序
+
+补丁要改的文件里，内容包有 1.1 GB、`sharedassets0.assets` 有 440 MB，汉化实际改动只有几十 MB。发布时不分发整个文件，而是发一个带差分数据的安装程序，在玩家电脑上由原版文件生成汉化文件。
+
+差分由 `tools/make_delta.py` 按对象生成：序列化文件里内容没变的对象记成“从原文件某处复制若干字节”，文件头、对象表和改过的对象原样存入。内容包先解压成数据流再按同样方式比较，`.resS`、`.resource` 两个节点完全相同，整段复制。各文件的操作流用 raw deflate 压缩，合计约 12 MB，格式写在脚本开头的说明里。
+
+安装程序源码在 `installer/`，C# 5 + WPF，用 Windows 自带的 .NET Framework 4 编译器编译，界面全部用代码构建，不依赖第三方库：
+
+- `Steam.cs`：从注册表找 Steam，读 `libraryfolders.vdf` 和 `appmanifest_1359980.acf` 得到游戏目录和 buildid。
+- `Patch.cs`：核对 10 个文件的 SHA-256，判断原版、已安装或不符；应用差分时每个文件先写成 `.zhcn-new`，哈希和长度都对上后，才统一替换。之后写入 `zh-CN-patch.txt` 和字体许可。
+- `UnityFs.cs`、`Lz4.cs`：读原版 UnityFS 包（LZ4/LZ4HC 块），按 128 KiB 分块重新做 LZ4 压缩写出新包。块信息放在文件末尾，标志 0xC2，和 UnityPy 的输出一致。安装程序的压缩器和 Python lz4 库不同，所以内容包的文件哈希和 `build/patch/` 里的不一样，校验的是解压后的数据流。
+- `Ui.cs`、`MainWindow.cs`：Material 3 Expressive 风格的深色界面，包括按下时形状变化的按钮和波浪进度条。
+
+卸载交给 Steam 的“验证游戏文件完整性”（`steam://validate/1359980`），安装程序不另做备份。
+
 ## 尚未处理
 
 - 代码里写死的字符串（`global-metadata.dat`）还没盘点。

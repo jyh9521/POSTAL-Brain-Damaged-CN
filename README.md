@@ -4,16 +4,17 @@ Steam 版《POSTAL: Brain Damaged》的简体中文汉化补丁。界面、对�
 
 ## 下载和安装
 
-到 [Releases](https://github.com/jyh9521/POSTAL-Brain-Damaged-CN/releases) 下载最新的 `POSTAL-Brain-Damaged-zh-CN-v*.zip`，这是覆盖版，不需要安装器：
+到 [Releases](https://github.com/jyh9521/POSTAL-Brain-Damaged-CN/releases) 下载最新的 `POSTAL-Brain-Damaged-zh-CN-v*-Setup.exe`（约 12 MB），双击运行：
 
-1. 退出游戏。在 Steam 库里右键 POSTAL: Brain Damaged → 管理 → 浏览本地文件，打开游戏目录。
-2. 建议先备份游戏目录里的 `POSTAL Brain Damaged_Data` 文件夹。
-3. 把压缩包里的 `POSTAL Brain Damaged_Data` 复制到游戏目录，提示重复时选“替换”。
-4. 启动游戏，在设置里把语言选成 English（显示为“简体中文”）。
+1. 安装程序会自动在 Steam 库里找到游戏，核对游戏版本和文件。找不到时可以点“更改”手动选择游戏目录。
+2. 显示“版本匹配”后，先退出游戏，再点“安装汉化”。安装程序只下发改动的部分，在本机把原版文件改成汉化版，全部校验通过才替换，中途失败不会改动游戏文件。
+3. 启动游戏，在设置里把语言选成 English（显示为“简体中文”）。
 
-**卸载：** 在 Steam 里对游戏“验证游戏文件的完整性”，被替换的文件会还原成原版。也可以用安装前的备份覆盖回去。
+运行需要 .NET Framework 4.x，Windows 10/11 自带，不用另装。游戏装在需要管理员权限的目录时，安装程序会提示以管理员身份重新运行。
 
-**游戏更新后：** 更新会改动补丁替换的文件，补丁可能失效。请等补丁跟进，期间先按上面的方法还原原版。
+**卸载：** 在安装程序里点“卸载”，或在 Steam 里对游戏“验证游戏文件的完整性”，被替换的文件会还原成原版。
+
+**游戏更新后：** 安装程序会提示版本不符并拒绝安装。更新可能已经覆盖了汉化，请等补丁跟进。
 
 ## 支持的版本
 
@@ -44,7 +45,7 @@ python -m venv .venv
 .\.venv\Scripts\python tools\install.py install --game "C:\Program Files (x86)\Steam\steamapps\common\POSTAL Brain Damaged"
 ```
 
-构建前会核对原版文件的 SHA-256，字体等依赖要先放进 `build/dependencies/`。`install.py` 会先把原文件备份到游戏目录下的 `zh-CN-backup/`，用 `install.py uninstall` 还原。打发布包用 `tools\package.py --version <版本>`。详细步骤见 [BUILDING](BUILDING.md)。
+构建前会核对原版文件的 SHA-256，字体等依赖要先放进 `build/dependencies/`。`install.py` 会先把原文件备份到游戏目录下的 `zh-CN-backup/`，用 `install.py uninstall` 还原。发布用的差分安装程序由 `tools\make_delta.py` 和 `tools\build_installer.py` 生成，源码在 [installer/](installer/)。详细步骤见 [BUILDING](BUILDING.md)。
 
 ## 参与翻译
 
@@ -53,11 +54,11 @@ python -m venv .venv
 ## 文档
 
 - [BUILDING](BUILDING.md)：构建环境、依赖、命令和安装
-- [TECHNICAL](TECHNICAL.md)：资源格式、字体、写死文字和贴图的补丁方式
+- [TECHNICAL](TECHNICAL.md)：资源格式、字体、写死文字、贴图的补丁方式和差分安装程序
 - [TRANSLATING](TRANSLATING.md)：译文文件与规则
 
 ## 许可与致谢
 
 - 工具代码和文档按 MIT 许可发布，见 [LICENSE](LICENSE)。
-- 字体均为 SIL Open Font License 1.1：站酷庆科黄油体（游戏内中文字体），思源黑体（补字，以及重绘图片），站酷快乐体和思源宋体（重绘图片）。发布包的 `licenses` 文件夹附有许可全文。
-- 游戏文本和图片版权归 Running With Scissors 与 Hyperstrange 所有。仓库不包含游戏文件，只保存译文、工具和重绘配方；发布的补丁包由原版文件生成，仅供已购买正版游戏的玩家使用。
+- 字体均为 SIL Open Font License 1.1：站酷庆科黄油体（游戏内中文字体），思源黑体（补字，以及重绘图片），站酷快乐体和思源宋体（重绘图片）。安装时许可全文会放到游戏目录的 `zh-CN-licenses` 文件夹。
+- 游戏文本和图片版权归 Running With Scissors 与 Hyperstrange 所有。仓库不包含游戏文件，只保存译文、工具和重绘配方；发布的安装程序只含差分数据，要在已购买正版游戏的电脑上由原版文件生成汉化文件。
