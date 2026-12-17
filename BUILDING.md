@@ -9,7 +9,10 @@ python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
 ```
 
-中文字体用思源黑体 SC Regular（`SourceHanSansSC-Regular.otf`，SIL OFL 1.1），从 [adobe-fonts/source-han-sans](https://github.com/adobe-fonts/source-han-sans/releases) 下载后放到 `build/dependencies/`。
+中文字体需要两个文件，都按 SIL OFL 1.1 授权，下载后放到 `build/dependencies/`：
+
+- 主字体：站酷庆科黄油体 `ZCOOLQingKeHuangYou-Regular.ttf`，来自 [google/fonts](https://github.com/google/fonts/tree/main/ofl/zcoolqingkehuangyou)。
+- 补字字体：思源黑体 SC Regular `SourceHanSansSC-Regular.otf`，来自 [adobe-fonts/source-han-sans](https://github.com/adobe-fonts/source-han-sans/releases)。黄油体缺 `·`、`ç`、`ê`、`ñ` 等字，构建时从这里复制字形补上。
 
 ## 检查译文
 
@@ -24,7 +27,7 @@ python -m venv .venv
 
 ```powershell
 .\.venv\Scripts\python tools\apply_translations.py
-.\.venv\Scripts\python tools\build.py --game "C:\Program Files (x86)\Steam\steamapps\common\POSTAL Brain Damaged" --font build\dependencies\SourceHanSansSC-Regular.otf
+.\.venv\Scripts\python tools\build.py --game "C:\Program Files (x86)\Steam\steamapps\common\POSTAL Brain Damaged" --font build\dependencies\ZCOOLQingKeHuangYou-Regular.ttf --fill-font build\dependencies\SourceHanSansSC-Regular.otf
 .\.venv\Scripts\python tools\verify_build.py --game "C:\Program Files (x86)\Steam\steamapps\common\POSTAL Brain Damaged"
 ```
 

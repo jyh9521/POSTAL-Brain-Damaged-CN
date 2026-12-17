@@ -7,7 +7,7 @@ POSTAL: Brain Damaged（Steam 版）的简体中文汉化工程，包括文本�
 测试版，还没有在游戏里验证过。
 
 - 文本：1326 条全部有了初译，状态都是 draft，尚未逐条校对。
-- 字体：用思源黑体作中文后备字体，按译文用字裁剪后打进游戏的动态字体。
+- 字体：中文用站酷庆科黄油体，风格接近原版的粗犷字体；它缺的少数字符用思源黑体补上。按译文用字裁剪后打进游戏的动态字体。
 - 未覆盖：代码里写死的字符串、图片里的文字还没盘点。
 - 实机：还没有在游戏里验证过显示效果。
 
@@ -27,4 +27,4 @@ POSTAL: Brain Damaged（Steam 版）的简体中文汉化工程，包括文本�
 
 ## 许可
 
-工具代码按 MIT 许可发布。游戏文本版权归原作者 Running With Scissors 与 Hyperstrange 所有，仓库里的原文仅用于对照翻译。思源黑体按 SIL Open Font License 1.1 使用，不随仓库分发。
+工具代码按 MIT 许可发布。游戏文本版权归原作者 Running With Scissors 与 Hyperstrange 所有，仓库里的原文仅用于对照翻译。站酷庆科黄油体（Copyright 2018 The ZCOOL QingKe HuangYou Project Authors）和思源黑体（Copyright Adobe）均按 SIL Open Font License 1.1 使用，不随仓库分发。

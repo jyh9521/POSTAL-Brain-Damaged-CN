@@ -20,14 +20,58 @@ PADDING = 7
 ATLAS = 4096
 
 
-def subset_font(src: Path, chars: set[str]) -> bytes:
+def fill_missing(font: TTFont, fill_src: Path, chars: set[str]) -> list[str]:
+    """把主字体缺的字从补字字体复制过来（三次曲线转为二次），返回补上的字。"""
+    from fontTools.pens.cu2quPen import Cu2QuPen
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
+
+    cmap = font.getBestCmap()
+    missing = sorted(c for c in chars if ord(c) not in cmap and c.isprintable())
+    if not missing:
+        return []
+    if "glyf" not in font:
+        raise SystemExit("补字只支持 TrueType 轮廓的主字体")
+    fill = TTFont(str(fill_src))
+    fcmap = fill.getBestCmap()
+    scale = font["head"].unitsPerEm / fill["head"].unitsPerEm
+    if scale != 1:
+        raise SystemExit("补字字体和主字体的 unitsPerEm 不同")
+    gs = fill.getGlyphSet()
+    added = []
+    for c in missing:
+        src = fcmap.get(ord(c))
+        if src is None:
+            continue
+        name = f"fill_{ord(c):04X}"
+        pen = TTGlyphPen(None)
+        gs[src].draw(Cu2QuPen(pen, max_err=1.0, reverse_direction=True))
+        g = pen.glyph()
+        font["glyf"][name] = g
+        g.recalcBounds(font["glyf"])
+        font["hmtx"][name] = (fill["hmtx"][src][0], getattr(g, "xMin", 0))
+        for t in font["cmap"].tables:
+            if t.isUnicode():
+                t.cmap[ord(c)] = name
+        added.append(c)
+    order = list(font["glyf"].glyphOrder)  # glyf 赋值时已追加新字形名
+    font.setGlyphOrder(order)
+    font["maxp"].numGlyphs = len(order)
+    return added
+
+
+def subset_font(src: Path, chars: set[str], fill_src: Path | None = None, log=print) -> bytes:
     font = TTFont(str(src))
+    if fill_src is not None:
+        added = fill_missing(font, fill_src, chars)
+        if added:
+            log(f"从 {fill_src.name} 补字: {''.join(added)}")
     opts = subset.Options()
     opts.layout_features = ["*"]
     opts.name_IDs = ["*"]
     opts.name_languages = ["*"]
     opts.notdef_outline = True
     opts.hinting = False
+    opts.glyph_names = False
     sub = subset.Subsetter(opts)
     sub.populate(unicodes={ord(c) for c in chars})
     sub.subset(font)

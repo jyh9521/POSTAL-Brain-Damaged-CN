@@ -1,7 +1,7 @@
 """把译文写回游戏资源，输出到 build/patch/ 下与游戏目录相同的结构。
 
 用法:
-    python tools/build.py --game "<游戏目录>" --font "<SourceHanSansSC-Regular.otf>"
+    python tools/build.py --game "<游戏目录>" --font "<ZCOOLQingKeHuangYou-Regular.ttf>" --fill-font "<SourceHanSansSC-Regular.otf>"
 
 译文写入每条 LocalizedString 的 [EN] 槽位，所以游戏语言选 English 时显示中文。
 原版文件只读，不会被修改。
@@ -124,7 +124,8 @@ def collect_chars(targets: dict[str, str], extra: Path) -> set[str]:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--game", required=True)
-    ap.add_argument("--font", required=True, help="思源黑体 SourceHanSansSC-Regular.otf")
+    ap.add_argument("--font", required=True, help="中文字体，默认用站酷庆科黄油体 ZCOOLQingKeHuangYou-Regular.ttf")
+    ap.add_argument("--fill-font", help="补字字体，主字体缺的字（如 · ç ñ）从这里复制，用思源黑体 SourceHanSansSC-Regular.otf")
     ap.add_argument("--locale", default="zh-CN")
     ap.add_argument("--out", default=str(ROOT / "build" / "patch"))
     ap.add_argument("--skip-manifest", action="store_true", help="跳过输入文件哈希校验（仅调试用）")
@@ -150,7 +151,7 @@ def main():
     node = pa.localized_string_node(benv)
     font_node = font_patch.font_asset_node(benv)
     chars = collect_chars(targets, ROOT / "locales" / args.locale / "font_charset.txt")
-    font_bytes = font_patch.subset_font(Path(args.font), chars)
+    font_bytes = font_patch.subset_font(Path(args.font), chars, Path(args.fill_font) if args.fill_font else None, log=log)
 
     for fn in pa.SERIALIZED_FILES:
         env = pa.load(data / fn)

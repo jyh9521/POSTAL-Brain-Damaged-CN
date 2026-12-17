@@ -44,7 +44,7 @@
 
 `LiberationSans SDF - Fallback` 是动态字体，两处都带着它的 Font 对象。构建时对每一处：
 
-1. 把这个 Font 对象的字体数据换成按译文用字裁剪过的思源黑体（Source Han Sans SC Regular）。
+1. 把这个 Font 对象的字体数据换成按译文用字裁剪过的站酷庆科黄油体（ZCOOL QingKe HuangYou）。它缺的字（`·ç ê ñ`）先从思源黑体复制字形补进去：三次曲线转成二次，两者 unitsPerEm 都是 1000，不用缩放。
 2. 清空它原有的 25 个字形，采样字号改为 64、间距 7，图集放大到 4096×4096 并开启多图集；同步改材质的 `_TextureWidth`、`_TextureHeight`、`_GradientScale`。
 3. 把它加到 FONT_Text 和 FONT_InputText 的后备列表。Smash 两款通过 FONT_Text 间接用到。
 
