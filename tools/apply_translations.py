@@ -54,7 +54,9 @@ def main():
         e["target"] = v
         if v == e["source"]:
             e["disposition"] = "keep_source"
-            e["reason"] = e["reason"] or "专有名词或无需翻译的符号，保留原文"
+            e["reason"] = e["reason"] or (
+                "TMP 组件上的占位或开发用文字，运行时会被覆盖或玩家看不到，保留原文"
+                if k.startswith("TMP:") else "专有名词或无需翻译的符号，保留原文")
         elif v == "":
             e["disposition"] = "intentional_empty"
             e["reason"] = e["reason"] or "原文无可显示内容"

@@ -125,3 +125,73 @@ def variant_id(sid: str, res_name: str) -> str:
 
 def load(path: Path):
     return UnityPy.load(str(path))
+
+
+# ---- 预制体、场景里直接写在 TextMeshPro 组件上的文字 ----
+
+TMP_TEXT_CLASSES = {("TMPro", "TextMeshProUGUI"), ("TMPro", "TextMeshPro")}
+# 独立文件里的脚本 MonoScript 都在这个文件里
+SCRIPT_FILE = "globalgamemanagers.assets"
+# 除 SERIALIZED_FILES 和内容包外，还含有需要翻译的 TMP 文字的文件（相对 _Data 目录）
+STATIC_TEXT_FILES = ["sharedassets26.assets", "level2", "level18", "level21", "level26", "level27"]
+
+
+def static_id(text: str) -> str:
+    """TMP 组件文字按原文取 ID：同样的原文在各处用同一条译文。"""
+    return "TMP:" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
+def is_text_worth_extracting(text: str) -> bool:
+    import re
+
+    return bool(re.search(r"[A-Za-z]{2}", text))
+
+
+def tmp_text_node(bundle_env):
+    scripts = script_map(bundle_env)
+    for obj in bundle_env.objects:
+        if obj.type.name != "MonoBehaviour":
+            continue
+        try:
+            tt = obj.read_typetree()
+        except Exception:
+            continue
+        if scripts.get(tt.get("m_Script", {}).get("m_PathID")) in TMP_TEXT_CLASSES:
+            return obj.serialized_type.node
+    raise SystemExit("内容包里找不到 TextMeshPro 组件")
+
+
+def _script_ref(obj):
+    """MonoBehaviour 开头固定布局: m_GameObject(12) m_Enabled(4, 含对齐) m_Script(12)。"""
+    import struct
+
+    raw = obj.get_raw_data()
+    _gf, _gp, _en, s_fid, s_pid = struct.unpack_from("<iqiiq", raw, 0)
+    return s_fid, s_pid
+
+
+def iter_tmp_texts(env, node=None, global_scripts=None):
+    """遍历 TMP 文字组件。node 为 None 表示文件带类型树（内容包）；
+    否则 global_scripts 是 SCRIPT_FILE 的 script_map，用来按 m_Script 识别组件。"""
+    if node is None:
+        scripts = script_map(env)
+        for obj in env.objects:
+            if obj.type.name != "MonoBehaviour":
+                continue
+            try:
+                tt = obj.read_typetree()
+            except Exception:
+                continue
+            if scripts.get(tt.get("m_Script", {}).get("m_PathID")) in TMP_TEXT_CLASSES:
+                yield obj, tt
+        return
+    sf = list(env.files.values())[0]
+    ext = [x.path.split("/")[-1] for x in sf.externals]
+    for obj in env.objects:
+        if obj.type.name != "MonoBehaviour":
+            continue
+        s_fid, s_pid = _script_ref(obj)
+        if s_fid == 0 or ext[s_fid - 1] != SCRIPT_FILE:
+            continue
+        if global_scripts.get(s_pid) in TMP_TEXT_CLASSES:
+            yield obj, obj.read_typetree(nodes=node)

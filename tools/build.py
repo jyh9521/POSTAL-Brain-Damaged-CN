@@ -60,6 +60,22 @@ def patch_loc_env(env, node, res_name: str, targets: dict[str, str], is_bundle: 
     return n
 
 
+def patch_tmp_env(env, node, gscripts, targets: dict[str, str]) -> int:
+    """改写 TMP 组件上直接写死的文字。node 为 None 表示文件带类型树（内容包）。"""
+    n = 0
+    for obj, tt in pa.iter_tmp_texts(env, node, gscripts):
+        t = targets.get(pa.static_id(tt["m_text"]))
+        if t is None or t == tt["m_text"]:
+            continue
+        tt["m_text"] = t
+        if node is None:
+            obj.save_typetree(tt)
+        else:
+            obj.save_typetree(tt, nodes=node)
+        n += 1
+    return n
+
+
 def patch_i18n_textassets(env, targets: dict[str, str]) -> int:
     n = 0
     for obj in env.objects:
@@ -150,6 +166,8 @@ def main():
     benv = pa.load(bpath)
     node = pa.localized_string_node(benv)
     font_node = font_patch.font_asset_node(benv)
+    tmp_node = pa.tmp_text_node(benv)
+    gscripts = pa.script_map(pa.load(data / pa.SCRIPT_FILE))
     chars = collect_chars(targets, ROOT / "locales" / args.locale / "font_charset.txt")
     font_bytes = font_patch.subset_font(Path(args.font), chars, Path(args.fill_font) if args.fill_font else None, log=log)
 
@@ -158,6 +176,7 @@ def main():
         n = patch_loc_env(env, node, fn, targets, is_bundle=False)
         if fn == "resources.assets":
             n += patch_i18n_textassets(env, targets)
+        n += patch_tmp_env(env, tmp_node, gscripts, targets)
         log(f"{fn}: 改动 {n} 条")
         if fn in font_patch.FONT_FILES:
             font_patch.patch_fonts(env, font_bytes, node=font_node, log=log)
@@ -165,7 +184,16 @@ def main():
         (out_data / fn).write_bytes(f.save())
         del env, f
 
+    for fn in pa.STATIC_TEXT_FILES:
+        env = pa.load(data / fn)
+        n = patch_tmp_env(env, tmp_node, gscripts, targets)
+        log(f"{fn}: 改动 {n} 条")
+        f = list(env.files.values())[0]
+        (out_data / fn).write_bytes(f.save())
+        del env, f
+
     n = patch_loc_env(benv, node, "aa/" + bpath.name.split("_")[-1][:8], targets, is_bundle=True)
+    n += patch_tmp_env(benv, None, None, targets)
     log(f"{bpath.name}: 改动 {n} 条")
     font_patch.patch_fonts(benv, font_bytes, log=log)
     bfile = list(benv.files.values())[0]

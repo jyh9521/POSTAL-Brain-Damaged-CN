@@ -89,6 +89,25 @@ def collect(game_root: str):
                 e["resources"].add(f"resources.assets/{d.m_Name}")
                 if e["source"] != v:
                     conflicts.append((sid, e["source"], v, d.m_Name))
+    del env
+
+    # 预制体、场景里直接写在 TMP 组件上的文字（大多是运行时会被覆盖的占位文字）
+    def add_tmp(res_name: str, text: str):
+        if not text.strip() or not pa.is_text_worth_extracting(text):
+            return
+        sid = pa.static_id(text)
+        e = entries.setdefault(sid, {"source": text, "resources": set(), "refs": {}, "asset": "TextMeshPro"})
+        e["resources"].add(res_name)
+
+    tnode = pa.tmp_text_node(benv)
+    for _obj, tt in pa.iter_tmp_texts(benv):
+        add_tmp("aa/" + bundles[0].name.split("_")[-1][:8], tt["m_text"])
+    gscripts = pa.script_map(pa.load(data / pa.SCRIPT_FILE))
+    for fn in pa.SERIALIZED_FILES + pa.STATIC_TEXT_FILES:
+        env = pa.load(data / fn)
+        for _obj, tt in pa.iter_tmp_texts(env, tnode, gscripts):
+            add_tmp(fn, tt["m_text"])
+        del env
     return entries, conflicts
 
 

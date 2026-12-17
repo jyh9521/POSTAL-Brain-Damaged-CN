@@ -50,8 +50,15 @@
 
 中文字形在运行时由 TMP 按需生成。
 
+## TMP 组件上写死的文字
+
+预制体和场景里有一部分文字直接写在 TextMeshPro 组件的 `m_text` 上，不走 `LocalizedString`。分布在内容包、`resources.assets`、`sharedassets0.assets`，以及 `pbd_assets.STATIC_TEXT_FILES` 列出的 `sharedassets26.assets`、`level2`、`level18`、`level21`、`level26`（关卡编辑器）、`level27`。
+
+独立文件没有类型树，识别方法是按 MonoBehaviour 开头的固定布局（`m_GameObject` 12 字节、`m_Enabled` 含对齐 4 字节、`m_Script` 12 字节）读出 `m_Script`，在 `globalgamemanagers.assets` 的 MonoScript 里查类名，只对 `TextMeshProUGUI`/`TextMeshPro` 用内容包里的类型树解析。
+
+这类文字按原文建条目，ID 为 `TMP:` 加原文 SHA-256 前 12 位，同样的原文在各处共用一条译文。共 80 条，其中大部分是运行时会被代码改写的占位文字（数字、`New Text`、`Lorem ipsum`、波兰语开发用词），按 `keep_source` 保留原文；关卡编辑器面板、弹窗按钮、输入框提示等 60 条已翻译。哪些在游戏里实际可见，要实机确认。
+
 ## 尚未处理
 
-- 代码里写死的字符串（`global-metadata.dat`）和预制体里没有走 `LocalizedString` 的 TMP 文本，还没盘点。
-- 图片里的文字（标题、海报、图鉴图片）还没盘点。
-- 以上所有改动都还没有实机验证。
+- 代码里写死的字符串（`global-metadata.dat`）还没盘点。
+- 图片里的文字：已导出候选图核对过，界面图片里只有标题 Logo 带字；带英文的主要是场景贴图（广告牌、招牌、海报）。还没决定改哪些。

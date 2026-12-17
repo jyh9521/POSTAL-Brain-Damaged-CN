@@ -56,7 +56,8 @@ def main():
             errors.append(f"{e['id']}: 换行数不一致")
         if e["text_role"] == "unknown":
             errors.append(f"{e['id']}: text_role 未定")
-        if analyze and e["text_role"] == "other" and a.locale.lower().startswith("zh"):
+        # keep_source 条目保留的是英文原文，不按中文标点规则检查
+        if analyze and e["text_role"] == "other" and e["disposition"] != "keep_source" and a.locale.lower().startswith("zh"):
             for kind, idx, reason in analyze(visible(t)):
                 (style if kind == "violation" else review).append(f"{e['id']}: {reason}: {t}")
 

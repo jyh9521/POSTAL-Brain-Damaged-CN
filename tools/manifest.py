@@ -23,7 +23,9 @@ def input_files(game: Path) -> list[tuple[str, str]]:
     data = pa.game_data_dir(game)
     rel = lambda p: p.relative_to(game).as_posix()  # noqa: E731
     files = [(rel(data / f), "LocalizedString 文本") for f in pa.SERIALIZED_FILES]
-    files[0] = (files[0][0], "LocalizedString 文本、关卡编辑器 YAML 文本表")
+    files[0] = (files[0][0], "LocalizedString 文本、关卡编辑器 YAML 文本表、TMP 组件文字")
+    files[1] = (files[1][0], "LocalizedString 文本、TMP 字体、TMP 组件文字")
+    files += [(rel(data / f), "TMP 组件文字") for f in pa.STATIC_TEXT_FILES]
     for b in pa.bundle_paths(data):
         files.append((rel(b), "可寻址内容包：LocalizedString 文本、TMP 字体"))
     files.append((rel(data / "StreamingAssets/aa/catalog.json"), "可寻址目录：内容包 CRC"))

@@ -8,13 +8,49 @@
    "path": "POSTAL Brain Damaged_Data/resources.assets",
    "size": 12507468,
    "sha256": "653fe694bf04aba659401a3a8654c0b046ab0555c871312cb4294f02e5387463",
-   "role": "LocalizedString 文本、关卡编辑器 YAML 文本表"
+   "role": "LocalizedString 文本、关卡编辑器 YAML 文本表、TMP 组件文字"
   },
   {
    "path": "POSTAL Brain Damaged_Data/sharedassets0.assets",
    "size": 464823888,
    "sha256": "5f9f068ab9881be73c5514b363a05293a603881cd1d1f5bfa886d1ffa176920d",
-   "role": "LocalizedString 文本"
+   "role": "LocalizedString 文本、TMP 字体、TMP 组件文字"
+  },
+  {
+   "path": "POSTAL Brain Damaged_Data/sharedassets26.assets",
+   "size": 269024,
+   "sha256": "fc5ec40ff71a100b42cf18731415eb103a149b6930331deb43fe0a22ff2e39d3",
+   "role": "TMP 组件文字"
+  },
+  {
+   "path": "POSTAL Brain Damaged_Data/level2",
+   "size": 3144296,
+   "sha256": "6596436c842c0aac74f9213d2be6aebed907d3c6a1b38b66a0d01a0a75fa8c07",
+   "role": "TMP 组件文字"
+  },
+  {
+   "path": "POSTAL Brain Damaged_Data/level18",
+   "size": 17840588,
+   "sha256": "db150b798c7b69ceb376848a711f7ad481f8fb0e86c85fcf307d0edc23efd96c",
+   "role": "TMP 组件文字"
+  },
+  {
+   "path": "POSTAL Brain Damaged_Data/level21",
+   "size": 2575004,
+   "sha256": "8e5bc7547a76869881a40d3f2110207920a8c66d0ca1fb2146201fc7d29364db",
+   "role": "TMP 组件文字"
+  },
+  {
+   "path": "POSTAL Brain Damaged_Data/level26",
+   "size": 870972,
+   "sha256": "787e075944584cefa5d1b5fe6daa51f18373a55857f98f9f1f5d723f005c727a",
+   "role": "TMP 组件文字"
+  },
+  {
+   "path": "POSTAL Brain Damaged_Data/level27",
+   "size": 50225532,
+   "sha256": "8e58c4f317d67b89da461bacb42875550e7022f60ba2d81403f10acc6c29c922",
+   "role": "TMP 组件文字"
   },
   {
    "path": "POSTAL Brain Damaged_Data/StreamingAssets/aa/StandaloneWindows64/defaultlocalgroup_assets_all_7041d31508ab04c9c4d8a6e7353a35dd.bundle",

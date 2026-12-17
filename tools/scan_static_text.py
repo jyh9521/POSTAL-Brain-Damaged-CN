@@ -2,12 +2,14 @@
 
     python tools/scan_static_text.py --game "<游戏目录>" > work/static_text.tsv
 
-输出: 文件 \t path_id \t 是否挂了 LocalizedText \t 文本
-组件的类型树取自内容包；独立文件里的同类组件用它来解析。
+输出: 文件 \t 组件 path_id \t GameObject path_id \t 同物体上的本地化组件 \t 文本
+独立文件没有类型树：先按 MonoBehaviour 开头固定布局取出 m_Script，
+只对 TextMeshPro 组件用内容包里的类型树解析。
 """
 from __future__ import annotations
 
 import argparse
+import struct
 import sys
 from pathlib import Path
 
@@ -15,6 +17,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pbd_assets as pa  # noqa: E402
 
 TMP_CLASSES = {("TMPro", "TextMeshProUGUI"), ("TMPro", "TextMeshPro")}
+LOC_CLASSES = {("Hyperstrange.PBD", "LocalizedText"), ("Ready.Unity.Localization", "TMP_Localized"),
+               ("", "LocalizableText"), ("Hyperstrange.PBD", "LocalizedInput")}
+SCRIPT_FILE = "globalgamemanagers.assets"
+
+
+def script_ref(obj):
+    """MonoBehaviour 开头: m_GameObject(12) m_Enabled(4, 含对齐) m_Script(12)。"""
+    raw = obj.get_raw_data()
+    go_fid, go_pid, _en, s_fid, s_pid = struct.unpack_from("<iqiiq", raw, 0)
+    return go_pid, s_fid, s_pid
 
 
 def main():
@@ -24,48 +36,67 @@ def main():
     data = pa.game_data_dir(a.game)
     bpath = pa.bundle_paths(data)[0]
     benv = pa.load(bpath)
-    scripts = pa.script_map(benv)
-    nodes = {}
+
+    bscripts = pa.script_map(benv)
+    node = None
     for obj in benv.objects:
-        if obj.type.name != "MonoBehaviour" or not obj.serialized_type or not obj.serialized_type.node:
+        if obj.type.name != "MonoBehaviour":
             continue
         try:
             tt = obj.read_typetree()
         except Exception:
             continue
-        cls = scripts.get(tt.get("m_Script", {}).get("m_PathID"))
-        if cls in TMP_CLASSES and cls not in nodes:
-            nodes[cls] = obj.serialized_type.node
-        if cls == ("Hyperstrange.PBD", "LocalizedText") and "loc" not in nodes:
-            nodes["loc"] = obj.serialized_type.node
+        if bscripts.get(tt.get("m_Script", {}).get("m_PathID")) in TMP_CLASSES:
+            node = obj.serialized_type.node
+            break
+    gscripts = pa.script_map(pa.load(data / SCRIPT_FILE))
 
-    files = [bpath] + [data / f for f in ["resources.assets", "globalgamemanagers.assets"] + [f"sharedassets{i}.assets" for i in range(28)] + [f"level{i}" for i in range(28)]]
     out = sys.stdout
-    for p in files:
+    # 内容包：自带类型树
+    loc_go, rows = set(), []
+    for obj in benv.objects:
+        if obj.type.name != "MonoBehaviour":
+            continue
+        try:
+            tt = obj.read_typetree()
+        except Exception:
+            continue
+        cls = bscripts.get(tt.get("m_Script", {}).get("m_PathID"))
+        go = tt.get("m_GameObject", {}).get("m_PathID")
+        if cls in LOC_CLASSES:
+            loc_go.add(go)
+        elif cls in TMP_CLASSES and tt.get("m_text", "").strip():
+            rows.append((obj.path_id, go, tt["m_text"]))
+    for pid, go, text in rows:
+        out.write(f"{bpath.name}\t{pid}\t{go}\t{int(go in loc_go)}\t{text!r}\n")
+
+    names = ["resources.assets"] + [f"sharedassets{i}.assets" for i in range(40)] + [f"level{i}" for i in range(40)]
+    for name in names:
+        p = data / name
         if not p.exists():
             continue
-        env = benv if p == bpath else pa.load(p)
-        sm = pa.script_map(env)
-        # 外部引用的脚本：通过 m_Script 的 FileID 找不到时用类型名匹配
+        env = pa.load(p)
+        sf = list(env.files.values())[0]
+        ext = [x.path.split("/")[-1] for x in sf.externals]
+        loc_go, rows = set(), []
         for obj in env.objects:
             if obj.type.name != "MonoBehaviour":
                 continue
-            text = None
-            for cls, node in nodes.items():
-                if cls == "loc":
-                    continue
-                try:
-                    tt = obj.read_typetree(nodes=node) if p != bpath else obj.read_typetree()
-                except Exception:
-                    continue
-                if "m_text" in tt and isinstance(tt["m_text"], str):
-                    text = tt["m_text"]
-                    break
-            if text and text.strip():
-                go = tt.get("m_GameObject", {})
-                out.write(f"{p.name}\t{obj.path_id}\t{go.get('m_PathID')}\t{text!r}\n")
-        if p != bpath:
-            del env
+            go, s_fid, s_pid = script_ref(obj)
+            if s_fid == 0 or ext[s_fid - 1] != SCRIPT_FILE:
+                continue
+            cls = gscripts.get(s_pid)
+            if cls in LOC_CLASSES:
+                loc_go.add(go)
+            elif cls in TMP_CLASSES:
+                tt = obj.read_typetree(nodes=node)
+                if tt.get("m_text", "").strip():
+                    rows.append((obj.path_id, go, tt["m_text"]))
+        for pid, go, text in rows:
+            out.write(f"{name}\t{pid}\t{go}\t{int(go in loc_go)}\t{text!r}\n")
+        out.flush()
+        print(f"{name}: {len(rows)}", file=sys.stderr)
+        del env, sf
 
 
 if __name__ == "__main__":

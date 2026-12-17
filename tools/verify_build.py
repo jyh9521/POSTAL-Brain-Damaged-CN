@@ -81,6 +81,25 @@ def main():
                         errors.append(f"YAML {od.m_Name}:{lang}:{k} 不符")
                     checked += 1
 
+    # TMP 组件文字：按对象逐个比对
+    tnode = pa.tmp_text_node(ob)
+    gscripts = pa.script_map(pa.load(data / pa.SCRIPT_FILE))
+    tmp_pairs = [(o, p, r, tnode) for o, p, r in pairs[:-1]]
+    tmp_pairs += [(pa.load(data / f), pa.load(pdata / f), f, tnode) for f in pa.STATIC_TEXT_FILES]
+    tmp_pairs.append((ob, pb, pairs[-1][2], None))
+    for oenv, penv, res, tn in tmp_pairs:
+        gs = gscripts if tn is not None else None
+        ot = {o.path_id: tt["m_text"] for o, tt in pa.iter_tmp_texts(oenv, tn, gs)}
+        pt = {o.path_id: tt for o, tt in pa.iter_tmp_texts(penv, tn, gs)}
+        if ot.keys() != pt.keys():
+            errors.append(f"{res}: TMP 组件集合变了")
+            continue
+        for pid, src in ot.items():
+            want = targets.get(pa.static_id(src), src)
+            if pt[pid]["m_text"] != want:
+                errors.append(f"{res}: TMP {pid} 文字不符")
+            checked += 1
+
     # 字体：内容包和 sharedassets0 两处副本
     from fontTools.ttLib import TTFont
     import io
