@@ -1,0 +1,32 @@
+{
+ "game": "POSTAL: Brain Damaged",
+ "platform": "Windows x64 (Steam, app 1359980)",
+ "build": "Steam build 21193832",
+ "engine": "Unity 2021.3.14f1, IL2CPP",
+ "files": [
+  {
+   "path": "POSTAL Brain Damaged_Data/resources.assets",
+   "size": 12507468,
+   "sha256": "653fe694bf04aba659401a3a8654c0b046ab0555c871312cb4294f02e5387463",
+   "role": "LocalizedString 文本、关卡编辑器 YAML 文本表"
+  },
+  {
+   "path": "POSTAL Brain Damaged_Data/sharedassets0.assets",
+   "size": 464823888,
+   "sha256": "5f9f068ab9881be73c5514b363a05293a603881cd1d1f5bfa886d1ffa176920d",
+   "role": "LocalizedString 文本"
+  },
+  {
+   "path": "POSTAL Brain Damaged_Data/StreamingAssets/aa/StandaloneWindows64/defaultlocalgroup_assets_all_7041d31508ab04c9c4d8a6e7353a35dd.bundle",
+   "size": 1185974069,
+   "sha256": "3898234f7ffcf397504519187245360902fb263d5ed1a8bde82330bf304e6a83",
+   "role": "可寻址内容包：LocalizedString 文本、TMP 字体"
+  },
+  {
+   "path": "POSTAL Brain Damaged_Data/StreamingAssets/aa/catalog.json",
+   "size": 1399261,
+   "sha256": "eed3f904a550be4d9c366515ccc6aed8fe6c43ce2955e072a4cc7ecc49d19e73",
+   "role": "可寻址目录：内容包 CRC"
+  }
+ ]
+}

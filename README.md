@@ -1,0 +1,29 @@
+# POSTAL: Brain Damaged 简体中文汉化
+
+POSTAL: Brain Damaged（Steam 版）的简体中文汉化工程，包括文本提取、译文、中文字体和补丁构建工具。
+
+## 当前状态
+
+开发中，还不能直接游玩。
+
+- 文本：共 1326 条，已翻译的数量见 `tools/apply_translations.py` 的输出。
+- 字体：用思源黑体作中文后备字体，构建流程已打通。
+- 实机：还没有在游戏里验证过显示效果。
+
+支持的游戏版本是 Steam build 21193832，具体文件哈希见 [manifest/inputs.json](manifest/inputs.json)。其他版本会被构建和安装工具拒绝。
+
+## 使用
+
+补丁要用工具从本机的原版游戏文件生成，步骤见 [BUILDING.md](BUILDING.md)。仓库不包含游戏文件。
+
+装好后在游戏设置里把语言选成 English（显示为“简体中文”）。
+
+## 文档
+
+- [TECHNICAL.md](TECHNICAL.md)：资源格式和补丁方式
+- [TRANSLATING.md](TRANSLATING.md)：译文文件与规则
+- [locales/zh-CN/STYLE.md](locales/zh-CN/STYLE.md)：术语和标点
+
+## 许可
+
+工具代码按 MIT 许可发布。游戏文本版权归原作者 Running With Scissors 与 Hyperstrange 所有，仓库里的原文仅用于对照翻译。思源黑体按 SIL Open Font License 1.1 使用，不随仓库分发。

@@ -1,0 +1,15 @@
+# 原版游戏文件与生成的补丁输出
+/build/
+/dist/
+/work/
+/original/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+*.local
+*.local.*
