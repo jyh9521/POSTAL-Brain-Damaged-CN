@@ -38,6 +38,14 @@ python -m venv .venv
 
 `build.py` 先校验原版文件哈希，不一致就停止。然后用 `tools/redraw_images.py` 从原图生成重绘贴图到 `build/images/`，加 `--no-images` 可以只汉化文本和字体。输出在 `build/patch/`，约 1.7 GB，大部分是重新压缩的内容包。`verify_build.py` 读回输出，逐条核对译文、未翻译条目、字体、贴图和 catalog 改动。
 
+## 打发布包
+
+```powershell
+.\.venv\Scripts\python tools\package.py --version 1.0.0
+```
+
+把 `build/patch/` 打成 `dist/POSTAL-Brain-Damaged-zh-CN-v<版本>.zip`，附安装说明 `README.txt` 和字体许可。许可文本要先放到 `build/dependencies/licenses/`：`ZCOOLQingKeHuangYou-OFL.txt`、`SourceHanSans-LICENSE.txt`、`ZCOOLKuaiLe-OFL.txt`、`NotoSerifSC-OFL.txt`，分别取自上面各字体仓库里的 OFL.txt 或 LICENSE.txt。内容包本身已是 LZ4 压缩，打包时直接存入，整个包约 1.4 GB。
+
 ## 安装与卸载
 
 先关闭游戏。
