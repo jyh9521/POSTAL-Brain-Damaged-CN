@@ -11,6 +11,15 @@ python -m venv .venv
 
 中文字体用思源黑体 SC Regular（`SourceHanSansSC-Regular.otf`，SIL OFL 1.1），从 [adobe-fonts/source-han-sans](https://github.com/adobe-fonts/source-han-sans/releases) 下载后放到 `build/dependencies/`。
 
+## 检查译文
+
+```powershell
+.\.venv\Scripts\python tools\apply_translations.py
+.\.venv\Scripts\python tools\check_translations.py --baseline <汉化基准目录>
+```
+
+`check_translations.py` 检查富文本标签、按键标记、占位符和换行是否与原文一致，并对非剧情、非对白文本跑基准里的句末句号规则。标签会先换成可见文本再检查，所以基准自带的 `validate_catalog.py` 对带标签条目报出的 `zh_style_review` 由这个脚本处理。基准目录也可以用环境变量 `L10N_BASELINE` 指定。
+
 ## 构建
 
 ```powershell

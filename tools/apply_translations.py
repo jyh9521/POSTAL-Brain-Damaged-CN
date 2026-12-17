@@ -30,7 +30,23 @@ def main():
                 sys.exit(f"{f.name}: 未知条目 {k}")
             merged[k] = v
 
+    rules = json.loads((loc / "roles.json").read_text(encoding="utf-8"))["rules"]
+
+    def role_of(sid: str) -> str:
+        for r in rules:
+            if ("exact" in r and sid == r["exact"]) or ("prefix" in r and sid.startswith(r["prefix"])) or (
+                "suffix" in r and sid.split("@")[0].endswith(r["suffix"])
+            ):
+                return r["role"]
+        return "other"
+
     changed = 0
+    for e in doc["strings"]:
+        role = role_of(e["id"])
+        if e["text_role"] != role:
+            e["text_role"] = role
+            if e["review"] in ("reviewed", "in_game_verified"):
+                e["review"] = "needs_review"
     for k, v in merged.items():
         e = by_id[k]
         if e["target"] == v:
