@@ -1,4 +1,4 @@
-"""把内容包里的动态 TMP 字体 "LiberationSans SDF - Fallback" 改成中文字体。
+"""把动态 TMP 字体 "LiberationSans SDF - Fallback" 改成中文字体（内容包和 sharedassets0 各有一份）。
 
 做法：替换它引用的 Font 对象的字体数据，清空原有字形表，放大图集并开启多图集，
 再把它加入游戏主字体 FONT_Text / FONT_InputText 的后备列表。游戏运行时由 TMP
@@ -72,13 +72,44 @@ def face_info(font_bytes: bytes, old: dict) -> dict:
     return fi
 
 
-def patch_bundle_fonts(env, font_bytes: bytes, log=print) -> None:
+FONT_NAMES = {FALLBACK_NAME, *ADD_FALLBACK_TO}
+# 主菜单等场景直接引用 sharedassets0 里的同名字体副本，内容包里的副本只供可寻址资源使用，两处都要改
+FONT_FILES = ("sharedassets0.assets",)
+
+
+def font_asset_node(bundle_env):
+    """内容包里 TMP_FontAsset 的类型树，用来解析没有类型树的独立文件。"""
     from pbd_assets import TMP_FONT_CLASS, find_by_script
 
+    return find_by_script(bundle_env, TMP_FONT_CLASS)[0][0].serialized_type.node
+
+
+def collect_fonts(env, node=None):
+    """按名称找到需要改的 TMP 字体资源。node 为 None 时使用文件自带的类型树。"""
+    out = {}
+    for o in env.objects:
+        if o.type.name != "MonoBehaviour":
+            continue
+        try:
+            n = o.peek_name()
+        except Exception:
+            continue
+        if n not in FONT_NAMES:
+            continue
+        tt = o.read_typetree(nodes=node) if node is not None else o.read_typetree()
+        if "m_AtlasPopulationMode" not in tt or n in out:
+            raise SystemExit(f"字体资源 {n} 结构异常或重复")
+        out[n] = (o, tt)
+    return out
+
+
+def patch_fonts(env, font_bytes: bytes, node=None, log=print) -> None:
+    """node 为 None 表示文件带类型树（内容包）；否则用给定的 TMP_FontAsset 类型树读写。"""
     objs = {o.path_id: o for o in env.objects}
-    fonts = {tt["m_Name"]: (o, tt) for o, tt in find_by_script(env, TMP_FONT_CLASS)}
+    fonts = collect_fonts(env, node)
+    save = (lambda o, t: o.save_typetree(t)) if node is None else (lambda o, t: o.save_typetree(t, nodes=node))
     if FALLBACK_NAME not in fonts:
-        raise SystemExit(f"内容包里找不到 {FALLBACK_NAME}")
+        raise SystemExit(f"找不到 {FALLBACK_NAME}")
     fobj, ftt = fonts[FALLBACK_NAME]
     if ftt["m_AtlasPopulationMode"] != 1:
         raise SystemExit("后备字体不是动态模式，结构和预期不同")
@@ -112,7 +143,7 @@ def patch_bundle_fonts(env, font_bytes: bytes, log=print) -> None:
     if len(ftt["m_AtlasTextures"]) != 1:
         raise SystemExit("后备字体图集数量不是 1")
     tex_pid = ftt["m_AtlasTextures"][0]["m_PathID"]
-    fobj.save_typetree(ftt)
+    save(fobj, ftt)
 
     # 3. 图集纹理改为 ATLAS x ATLAS 的空白 Alpha8
     tobj = objs[tex_pid]
@@ -150,5 +181,5 @@ def patch_bundle_fonts(env, font_bytes: bytes, log=print) -> None:
         tbl = t["m_FallbackFontAssetTable"]
         if not any(r["m_PathID"] == fobj.path_id for r in tbl):
             tbl.append(ref)
-            o.save_typetree(t)
+            save(o, t)
             log(f"{name} 已加入中文后备字体")

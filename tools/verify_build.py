@@ -81,25 +81,28 @@ def main():
                         errors.append(f"YAML {od.m_Name}:{lang}:{k} 不符")
                     checked += 1
 
-    # 字体
-    fonts = {tt["m_Name"]: tt for _o, tt in pa.find_by_script(pb, pa.TMP_FONT_CLASS)}
-    fb_pid = {tt["m_Name"]: o.path_id for o, tt in pa.find_by_script(pb, pa.TMP_FONT_CLASS)}[fp.FALLBACK_NAME]
-    fb = fonts[fp.FALLBACK_NAME]
-    pobjs = {o.path_id: o for o in pb.objects}
-    fd = pobjs[fb["m_SourceFontFile"]["m_PathID"]].read()
+    # 字体：内容包和 sharedassets0 两处副本
     from fontTools.ttLib import TTFont
     import io
 
-    cmap = TTFont(io.BytesIO(bytes(fd.m_FontData))).getBestCmap()
-    missing = sorted({c for t in targets.values() for c in t if c not in "\n\r\t" and ord(c) not in cmap})
-    if missing:
-        errors.append(f"字体缺字: {''.join(missing[:50])}")
-    for name in fp.ADD_FALLBACK_TO:
-        if not any(r["m_PathID"] == fb_pid for r in fonts[name]["m_FallbackFontAssetTable"]):
-            errors.append(f"{name} 没有后备字体")
-    tex = pobjs[fb["m_AtlasTextures"][0]["m_PathID"]].read()
-    if (tex.m_Width, tex.m_Height) != (fp.ATLAS, fp.ATLAS):
-        errors.append("图集尺寸不对")
+    font_node = fp.font_asset_node(pb)
+    font_envs = [("内容包", pb, None)] + [(fn, pa.load(pdata / fn), font_node) for fn in fp.FONT_FILES]
+    for label, env, fnode in font_envs:
+        fonts = fp.collect_fonts(env, fnode)
+        fbo, fb = fonts[fp.FALLBACK_NAME]
+        pobjs = {o.path_id: o for o in env.objects}
+        fd = pobjs[fb["m_SourceFontFile"]["m_PathID"]].read()
+        cmap = TTFont(io.BytesIO(bytes(fd.m_FontData))).getBestCmap()
+        missing = sorted({c for t in targets.values() for c in t if c not in "\n\r\t" and ord(c) not in cmap})
+        if missing:
+            errors.append(f"{label} 字体缺字: {''.join(missing[:50])}")
+        for name in fp.ADD_FALLBACK_TO:
+            if not any(r["m_PathID"] == fbo.path_id for r in fonts[name][1]["m_FallbackFontAssetTable"]):
+                errors.append(f"{label} {name} 没有后备字体")
+        tex = pobjs[fb["m_AtlasTextures"][0]["m_PathID"]].read()
+        if (tex.m_Width, tex.m_Height) != (fp.ATLAS, fp.ATLAS):
+            errors.append(f"{label} 图集尺寸不对")
+        print(f"{label} 字体检查完成")
 
     # catalog
     oc = json.loads((data / "StreamingAssets/aa/catalog.json").read_text(encoding="utf-8"))

@@ -148,6 +148,9 @@ def main():
     bpath = bundles[0]
     benv = pa.load(bpath)
     node = pa.localized_string_node(benv)
+    font_node = font_patch.font_asset_node(benv)
+    chars = collect_chars(targets, ROOT / "locales" / args.locale / "font_charset.txt")
+    font_bytes = font_patch.subset_font(Path(args.font), chars)
 
     for fn in pa.SERIALIZED_FILES:
         env = pa.load(data / fn)
@@ -155,15 +158,15 @@ def main():
         if fn == "resources.assets":
             n += patch_i18n_textassets(env, targets)
         log(f"{fn}: 改动 {n} 条")
+        if fn in font_patch.FONT_FILES:
+            font_patch.patch_fonts(env, font_bytes, node=font_node, log=log)
         f = list(env.files.values())[0]
         (out_data / fn).write_bytes(f.save())
         del env, f
 
     n = patch_loc_env(benv, node, "aa/" + bpath.name.split("_")[-1][:8], targets, is_bundle=True)
     log(f"{bpath.name}: 改动 {n} 条")
-    chars = collect_chars(targets, ROOT / "locales" / args.locale / "font_charset.txt")
-    font_bytes = font_patch.subset_font(Path(args.font), chars)
-    font_patch.patch_bundle_fonts(benv, font_bytes, log=log)
+    font_patch.patch_fonts(benv, font_bytes, log=log)
     bfile = list(benv.files.values())[0]
     log("正在压缩内容包（需要几分钟）")
     out_b = out_data / pa.AA_REL / bpath.name

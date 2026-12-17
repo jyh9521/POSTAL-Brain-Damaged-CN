@@ -40,7 +40,9 @@
 | LiberationSans SDF | Liberation Sans | LiberationSans SDF - Fallback |
 | LiberationSans SDF - Fallback | Liberation Sans | 动态模式，带源字体 |
 
-`LiberationSans SDF - Fallback` 是动态字体，内容包里带着它的 Font 对象。构建时：
+这几款字体在内容包和 `sharedassets0.assets` 里各有一份。主菜单等内置场景引用的是 `sharedassets0.assets` 里的副本，只改内容包时主菜单中文全显示成方块（实机确认过），所以两处都要改。独立文件没有类型树，用内容包里 TMP_FontAsset 的类型树读写。
+
+`LiberationSans SDF - Fallback` 是动态字体，两处都带着它的 Font 对象。构建时对每一处：
 
 1. 把这个 Font 对象的字体数据换成按译文用字裁剪过的思源黑体（Source Han Sans SC Regular）。
 2. 清空它原有的 25 个字形，采样字号改为 64、间距 7，图集放大到 4096×4096 并开启多图集；同步改材质的 `_TextureWidth`、`_TextureHeight`、`_GradientScale`。
